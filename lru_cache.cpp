@@ -1,65 +1,55 @@
 #include <iostream>
 #include <list>
 #include <unordered_map>
-#include <utility> // For std::pair
+#include <utility> 
 
 using namespace std;
 
 class LRUCache {
 private:
     int capacity;
-    
-    // The list acts as our queue storing {key, value} pairs
     list<pair<int, int>> cacheList;
-
-    // The hash map stores the key and an iterator pointing to the list node
     unordered_map<int, list<pair<int, int>>::iterator> cacheMap;
 
 public:
-    // Constructor
     LRUCache(int capacity) {
         this->capacity = capacity;
     }
 
-    // Get method
     int get(int key) {
-        auto it = cacheMap.find(key);
+        unordered_map<int, list<pair<int, int>>::iterator>::iterator it;
+        it = cacheMap.find(key);
         
         if (it == cacheMap.end()) {
-            return -1; // Key not found
+            return -1; 
         }
 
-        // Move the accessed item to the front (most recently used) in O(1) time
         cacheList.splice(cacheList.begin(), cacheList, it->second);
         
         return it->second->second; 
     }
 
-    // Put method
     void put(int key, int value) {
-        auto it = cacheMap.find(key);
+        unordered_map<int, list<pair<int, int>>::iterator>::iterator it;
+        it = cacheMap.find(key);
 
-        // Case A: Key already exists
         if (it != cacheMap.end()) {
-            it->second->second = value; // Update value
-            cacheList.splice(cacheList.begin(), cacheList, it->second); // Move to front
+            it->second->second = value; 
+            cacheList.splice(cacheList.begin(), cacheList, it->second); 
             return;
         }
 
-        // Case B: Key does not exist, check capacity
         if (cacheMap.size() == capacity) {
-            auto last = cacheList.back();
-            cacheMap.erase(last.first); // Remove from map
-            cacheList.pop_back();       // Remove from list
+            pair<int, int> last = cacheList.back();
+            cacheMap.erase(last.first); 
+            cacheList.pop_back();       
         }
 
-        // Insert new item at the front
-        cacheList.emplace_front(key, value);
+        cacheList.push_front(make_pair(key, value));
         cacheMap[key] = cacheList.begin();
     }
 };
 
-// Driver Code
 int main() {
     cout << "Initializing LRU Cache with capacity 2..." << endl;
     LRUCache lru(2);
